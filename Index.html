@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moyna AI Assistant</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101522;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+.app {
+  width: 100%;
+  max-width: 430px;
+  padding: 25px;
+  text-align: center;
+}
+.logo {
+  width: 100px;
+  height: 100px;
+  margin: 25px auto;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#00e5ff,#7c4dff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 45px;
+}
+h1 {
+  color: #00e5ff;
+}
+p {
+  color: #b8c2d9;
+}
+button {
+  border: none;
+  padding: 16px 28px;
+  border-radius: 30px;
+  background: linear-gradient(90deg,#00e5ff,#7c4dff);
+  color: white;
+  font-size: 17px;
+  margin-top: 25px;
+}
+#output {
+  margin-top: 25px;
+  padding: 15px;
+  background: #202a3d;
+  border-radius: 12px;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <div class="logo">🤖</div>
+  <h1>Moyna AI</h1>
+  <p>Your Personal AI Assistant</p>
+
+  <button onclick="startAssistant()">
+    🎤 কথা বলুন
+  </button>
+
+  <div id="output">
+    আমি Moyna। তোমার নির্দেশের অপেক্ষায় আছি।
+  </div>
+</div>
+
+<script>
+function startAssistant() {
+  const output = document.getElementById("output");
+
+  if (!('webkitSpeechRecognition' in window)) {
+    output.innerText = "এই ব্রাউজারে Voice Recognition সমর্থিত নয়।";
+    return;
+  }
+
+  const recognition = new webkitSpeechRecognition();
+  recognition.lang = "bn-BD";
+  recognition.onresult = function(event) {
+    output.innerText = "তুমি বলেছো: " +
+      event.results[0][0].transcript;
+  };
+  recognition.start();
+}
+</script>
+</body>
+</html>
