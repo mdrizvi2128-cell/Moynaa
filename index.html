@@ -51,20 +51,22 @@ function toEnglishDigits(t) {
 
 function handle(command) {
   link.hidden = true;
-  const t = toEnglishDigits(command.toLowerCase());
+  const t = toEnglishDigits(command.toLowerCase()).normalize();
+  const has = word => t.includes(word.normalize());
   const num = t.match(/\d+/);
+  const phone = t.replace(/[\s-]/g, "").match(/\+?\d{3,}/);
 
-  if (t.includes("মিনিট") && num) {
+  if (has("মিনিট") && num) {
     setTimeout(() => say("সময় হয়েছে! আপনার রিমাইন্ডার।"), num[0] * 60000);
     say("ঠিক আছে, " + num[0] + " মিনিট পরে মনে করিয়ে দেব। এই পেজটা খোলা রাখুন।");
-  } else if (t.includes("কয়টা") || t.includes("সময়")) {
+  } else if (has("কল") && phone) {
+    open_("tel:" + phone[0], "কল করতে");
+  } else if (has("কয়টা") || has("সময় কত")) {
     say("এখন সময় " + new Date().toLocaleTimeString("bn-BD", { hour: "numeric", minute: "2-digit" }));
-  } else if (t.includes("ইউটিউব")) {
+  } else if (has("ইউটিউব")) {
     open_("https://youtube.com", "ইউটিউব।");
-  } else if (t.includes("ফেসবুক")) {
+  } else if (has("ফেসবুক")) {
     open_("https://facebook.com", "ফেসবুক।");
-  } else if (t.includes("কল") && num) {
-    open_("tel:" + num[0], "কল করতে");
   } else {
     open_("https://www.google.com/search?q=" + encodeURIComponent(command), "গুগলে খুঁজতে");
   }
