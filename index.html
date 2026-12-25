@@ -87,4 +87,91 @@ function listen() {
 }
 </script>
 </body>
+</html><!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ময়না এআই</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; justify-content: center; align-items: center;
+  font-family: sans-serif; background: #0f2a24; color: #f4f7f2; text-align: center; }
+main { width: 100%; max-width: 430px; padding: 24px; }
+h1 { color: #ffc83d; margin-bottom: 4px; }
+button { width: 140px; height: 140px; border-radius: 50%; border: 0; margin: 24px;
+  background: #ffc83d; color: #0f2a24; font-size: 20px; font-weight: bold; }
+#output, #link { display: block; padding: 16px; margin-top: 12px; border-radius: 12px; background: #1b3d35; }
+#link { color: #ffc83d; font-weight: bold; }
+#link[hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ময়না</h1>
+  <p>বলুন: “কয়টা বাজে”, “ইউটিউব খোলো”, “৫ মিনিট পরে মনে করিয়ে দাও”</p>
+  <button onclick="listen()">🎤 বলুন</button>
+  <div id="output" aria-live="polite">আমি ময়না। আপনার কথা শোনার অপেক্ষায় আছি।</div>
+  <a id="link" hidden target="_blank" rel="noopener">খুলতে এখানে চাপুন</a>
+</main>
+<script>
+const output = document.getElementById("output");
+const link = document.getElementById("link");
+
+function say(text) {
+  output.innerText = text;
+  if (window.speechSynthesis) {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "bn-BD";
+    speechSynthesis.speak(u);
+  }
+}
+
+function open_(url, text) {
+  link.href = url;
+  link.hidden = false;
+  say(text + " নিচের বোতামে চাপুন।");
+}
+
+function toEnglishDigits(t) {
+  return t.replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d));
+}
+
+function handle(command) {
+  link.hidden = true;
+  const t = toEnglishDigits(command.toLowerCase());
+  const num = t.match(/\d+/);
+
+  if (t.includes("মিনিট") && num) {
+    setTimeout(() => say("সময় হয়েছে! আপনার রিমাইন্ডার।"), num[0] * 60000);
+    say("ঠিক আছে, " + num[0] + " মিনিট পরে মনে করিয়ে দেব। এই পেজটা খোলা রাখুন।");
+  } else if (t.includes("কয়টা") || t.includes("সময়")) {
+    say("এখন সময় " + new Date().toLocaleTimeString("bn-BD", { hour: "numeric", minute: "2-digit" }));
+  } else if (t.includes("ইউটিউব")) {
+    open_("https://youtube.com", "ইউটিউব।");
+  } else if (t.includes("ফেসবুক")) {
+    open_("https://facebook.com", "ফেসবুক।");
+  } else if (t.includes("কল") && num) {
+    open_("tel:" + num[0], "কল করতে");
+  } else {
+    open_("https://www.google.com/search?q=" + encodeURIComponent(command), "গুগলে খুঁজতে");
+  }
+}
+
+function listen() {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) {
+    say("এই ব্রাউজারে ভয়েস চলে না। Chrome ব্যবহার করুন।");
+    return;
+  }
+  const r = new Recognition();
+  r.lang = "bn-BD";
+  r.onresult = e => handle(e.results[0][0].transcript);
+  r.onerror = () => say("শুনতে পাইনি। মাইকের অনুমতি দিয়ে আবার বলুন।");
+  output.innerText = "শুনছি...";
+  r.start();
+}
+</script>
+</body>
 </html>
